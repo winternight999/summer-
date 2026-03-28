@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ClarityHD — AI Photo Enhancer</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',sans-serif}
+body{min-height:100vh;background:linear-gradient(120deg,#0b0c10,#1FA2FF,#A8FF78);background-size:400% 400%;animation:bg 15s ease infinite;display:flex;flex-direction:column;align-items:center;color:#fff}
+@keyframes bg{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+.nav{width:100%;display:flex;justify-content:space-between;align-items:center;padding:1rem 2rem;background:rgba(255,255,255,.05);backdrop-filter:blur(10px);border-bottom:1px solid rgba(255,255,255,.1);position:sticky;top:0;z-index:100}
+.logo{font-weight:700;font-size:1.3rem}
+.nav-btn{background:#1FA2FF;padding:.5rem 1.2rem;border:none;border-radius:10px;color:#fff;cursor:pointer;font-weight:600;transition:.2s}
+.nav-btn:hover{background:#A8FF78;color:#0b0c10}
+.hero{text-align:center;padding:3rem 2rem 2.5rem;max-width:660px;width:90%;background:rgba(255,255,255,.05);border-radius:24px;backdrop-filter:blur(15px);margin:2rem auto 3rem;box-shadow:0 10px 40px rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.08)}
+.badge{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.12);border-radius:50px;padding:4px 14px;font-size:12px;color:#1FA2FF;margin-bottom:1rem;border:1px solid rgba(31,162,255,.3)}
+.hero h1{font-size:2.3rem;line-height:1.2;margin-bottom:.8rem}
+.hero h1 span{color:#A8FF78}
+.hero-sub{font-size:.95rem;color:#bbb;line-height:1.7;margin-bottom:2rem}
+.stats{display:flex;justify-content:center;gap:3rem;margin-bottom:2.5rem}
+.stat-num{font-size:1.4rem;font-weight:700;text-align:center}
+.stat-lbl{font-size:.75rem;color:#aaa;margin-top:2px;text-align:center}
+.card{width:100%;background:rgba(255,255,255,.04);border-radius:18px;padding:1.75rem;border:1px solid rgba(255,255,255,.1)}
+.dz{border:2px dashed rgba(255,255,255,.2);border-radius:14px;padding:2rem;text-align:center;cursor:pointer;transition:.25s;background:rgba(255,255,255,.03);position:relative;margin-bottom:1rem}
+.dz:hover,.dz.over{border-color:#1FA2FF;background:rgba(31,162,255,.07)}
+.dz input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.up-icon{width:48px;height:48px;margin:0 auto .65rem;background:rgba(31,162,255,.15);border-radius:12px;display:flex;align-items:center;justify-content:center}
+.up-icon svg{width:22px;height:22px;stroke:#1FA2FF;fill:none;stroke-width:1.6}
+.dz-title{font-size:14px;font-weight:600;margin-bottom:4px}
+.dz-sub{font-size:12px;color:#aaa}
+.dz-sub span{color:#1FA2FF}
+.prev-wrap{display:none;margin-bottom:1rem;border-radius:12px;overflow:hidden;background:#000;position:relative}
+.prev-wrap img{width:100%;display:block;max-height:260px;object-fit:contain}
+.prev-lbl{position:absolute;top:8px;left:8px;background:rgba(0,0,0,.6);border-radius:6px;padding:2px 10px;font-size:11px;color:#ccc}
+.rmx{position:absolute;top:8px;right:8px;background:rgba(255,60,60,.8);border:none;border-radius:7px;padding:3px 10px;color:#fff;font-size:12px;cursor:pointer}
+.badge-file{display:none;align-items:center;gap:8px;margin-bottom:.8rem;background:rgba(255,255,255,.07);border-radius:10px;padding:8px 12px;font-size:.83rem}
+.fname{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#A8FF78}
+.opts-lbl{font-size:11px;color:#aaa;margin-bottom:.5rem;text-transform:uppercase;letter-spacing:.06em}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:1.1rem}
+.opt{background:rgba(255,255,255,.05);border-radius:11px;padding:11px 13px;cursor:pointer;border:1.5px solid rgba(255,255,255,.08);transition:.2s;user-select:none}
+.opt:hover{border-color:rgba(31,162,255,.5)}
+.opt.sel{border-color:#1FA2FF;background:rgba(31,162,255,.13)}
+.opt-top{display:flex;align-items:center;gap:7px}
+.dot{width:9px;height:9px;border-radius:50%;border:1.5px solid rgba(255,255,255,.3);transition:.2s;flex-shrink:0}
+.opt.sel .dot{background:#1FA2FF;border-color:#1FA2FF}
+.opt-name{font-size:13px;font-weight:600}
+.opt-desc{font-size:11px;color:#888;margin-top:3px;padding-left:16px}
+.enh-btn{width:100%;padding:14px;border-radius:12px;background:linear-gradient(90deg,#1FA2FF,#A8FF78);color:#0b0c10;border:none;font-size:15px;font-weight:700;cursor:pointer;transition:.2s}
+.enh-btn:hover:not(:disabled){opacity:.9;transform:translateY(-1px);box-shadow:0 6px 20px rgba(31,162,255,.35)}
+.enh-btn:disabled{background:rgba(180,180,180,.18);color:#555;cursor:not-allowed;transform:none;box-shadow:none}
+.prog-wrap{display:none;margin-top:1rem}
+.prog-bg{background:rgba(255,255,255,.1);border-radius:99px;height:7px;overflow:hidden}
+.prog-bar{height:100%;border-radius:99px;background:linear-gradient(90deg,#1FA2FF,#A8FF78);transition:width .6s;width:0%}
+.prog-txt{font-size:12px;color:#bbb;margin-top:7px;text-align:center;min-height:18px}
+.spin{display:inline-block;width:12px;height:12px;border:2px solid rgba(255,255,255,.2);border-top-color:#fff;border-radius:50%;animation:sp .6s linear infinite;vertical-align:middle;margin-right:5px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.err-box{display:none;margin-top:.8rem;background:rgba(255,70,70,.1);border:1px solid rgba(255,70,70,.28);border-radius:10px;padding:10px 14px;font-size:13px;color:#ff9999;line-height:1.6}
+.result-wrap{display:none;margin-top:1.5rem;border-top:1px solid rgba(255,255,255,.08);padding-top:1.5rem}
+.res-title{font-size:14px;font-weight:600;color:#A8FF78;margin-bottom:.9rem}
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:1rem}
+.cmp-box{border-radius:11px;overflow:hidden;background:#000;position:relative}
+.cmp-box img{width:100%;display:block;object-fit:contain;max-height:230px}
+.cmp-lbl{position:absolute;bottom:6px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.7);padding:2px 10px;border-radius:5px;font-size:11px;color:#ddd;white-space:nowrap}
+.dl-btn{width:100%;padding:13px;border-radius:12px;background:transparent;border:1.5px solid #1FA2FF;color:#1FA2FF;font-size:14px;font-weight:600;cursor:pointer;transition:.2s;display:flex;align-items:center;justify-content:center;gap:8px}
+.dl-btn svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.8}
+.dl-btn:hover{background:#1FA2FF;color:#fff}
+.info-box{background:rgba(31,162,255,.1);border:1px solid rgba(31,162,255,.3);border-radius:10px;padding:10px 14px;font-size:12px;color:#a8d8ff;line-height:1.6;margin-bottom:1rem}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="logo">✦ ClarityHD</div>
+  <button class="nav-btn">Free Trial</button>
+</nav>
+
+<div class="hero">
+  <div class="badge">⚡ Canvas-based AI Enhancement</div>
+  <h1>Enhance photos to<br><span>crystal HD quality</span></h1>
+  <p class="hero-sub">Upload any blurry or low-res photo — sharpness, contrast, clarity boost with advanced canvas processing.</p>
+  <div class="stats">
+    <div><div class="stat-num">4×</div><div class="stat-lbl">Upscale</div></div>
+    <div><div class="stat-num">&lt;5s</div><div class="stat-lbl">Processing</div></div>
+    <div><div class="stat-num">100%</div><div class="stat-lbl">Free</div></div>
+  </div>
+
+  <div class="card">
+
+    <div class="dz" id="dz">
+      <input type="file" id="fi" accept="image/*">
+      <div class="up-icon">
+        <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+      </div>
+      <div class="dz-title">Drop your photo here</div>
+      <div class="dz-sub">or <span>browse files</span> — JPG, PNG, WEBP</div>
+    </div>
+
+    <div class="badge-file" id="bf">
+      <span class="fname" id="fn"></span>
+      <button onclick="resetAll()" style="background:rgba(255,60,60,.7);border:none;border-radius:6px;color:#fff;padding:3px 10px;font-size:12px;cursor:pointer">✕</button>
+    </div>
+
+    <div class="prev-wrap" id="pw">
+      <img id="origImg" src="" alt="">
+      <div class="prev-lbl">Original</div>
+      <button class="rmx" onclick="resetAll()">✕</button>
+    </div>
+
+    <div class="opts-lbl">Enhancement Options</div>
+    <div class="opts">
+      <div class="opt sel" id="o4" onclick="setScale(4,this)">
+        <div class="opt-top"><div class="dot"></div><div class="opt-name">4× Upscale</div></div>
+        <div class="opt-desc">Max resolution boost</div>
+      </div>
+      <div class="opt" id="o2" onclick="setScale(2,this)">
+        <div class="opt-top"><div class="dot"></div><div class="opt-name">2× Upscale</div></div>
+        <div class="opt-desc">Faster processing</div>
+      </div>
+      <div class="opt sel" id="oSharp" onclick="this.classList.toggle('sel')">
+        <div class="opt-top"><div class="dot"></div><div class="opt-name">Sharpen</div></div>
+        <div class="opt-desc">Edge & detail boost</div>
+      </div>
+      <div class="opt sel" id="oContrast" onclick="this.classList.toggle('sel')">
+        <div class="opt-top"><div class="dot"></div><div class="opt-name">Contrast+</div></div>
+        <div class="opt-desc">Vivid & punchy look</div>
+      </div>
+      <div class="opt" id="oDenoise" onclick="this.classList.toggle('sel')">
+        <div class="opt-top"><div class="dot"></div><div class="opt-name">Denoise</div></div>
+        <div class="opt-desc">Reduce grain/noise</div>
+      </div>
+      <div class="opt" id="oFace" onclick="this.classList.toggle('sel')">
+        <div class="opt-top"><div class="dot"></div><div class="opt-name">Skin Smooth</div></div>
+        <div class="opt-desc">Portrait softening</div>
+      </div>
+    </div>
+
+    <button class="enh-btn" id="enhBtn" onclick="enhance()">✦ Enhance Photo</button>
+
+    <div class="prog-wrap" id="prw">
+      <div class="prog-bg"><div class="prog-bar" id="pb"></div></div>
+      <div class="prog-txt" id="pt"></div>
+    </div>
+
+    <div class="err-box" id="errBox"></div>
+
+    <div class="result-wrap" id="rw">
+      <div class="res-title">✅ Enhancement Complete!</div>
+      <div class="compare">
+        <div class="cmp-box"><img id="cmpOrig" src="" alt=""><div class="cmp-lbl">Original</div></div>
+        <div class="cmp-box"><img id="cmpHD" src="" alt=""><div class="cmp-lbl">Enhanced HD</div></div>
+      </div>
+      <button class="dl-btn" onclick="downloadResult()">
+        <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Download HD Photo
+      </button>
+    </div>
+
+  </div>
+</div>
+
+<script>
+/* ── State ──────────────────────────────────────────────────── */
+let curFile     = null;
+let origDataURL = null;
+let resultURL   = null;
+let scaleVal    = 4;
+let loadedImage = null;
+
+/* ── Options ────────────────────────────────────────────────── */
+function setScale(n, el) {
+  scaleVal = n;
+  document.getElementById('o4').classList.remove('sel');
+  document.getElementById('o2').classList.remove('sel');
+  el.classList.add('sel');
+}
+const isOn = (id) => document.getElementById(id).classList.contains('sel');
+
+/* ── File load ──────────────────────────────────────────────── */
+document.getElementById('fi').addEventListener('change', function () {
+  if (this.files[0]) loadFile(this.files[0]);
+});
+const dz = document.getElementById('dz');
+dz.addEventListener('dragover',  (e) => { e.preventDefault(); dz.classList.add('over'); });
+dz.addEventListener('dragleave', ()  => dz.classList.remove('over'));
+dz.addEventListener('drop', (e) => {
+  e.preventDefault(); dz.classList.remove('over');
+  if (e.dataTransfer.files[0]) loadFile(e.dataTransfer.files[0]);
+});
+
+function loadFile(file) {
+  if (!file.type.startsWith('image/')) { showErr('Sirf image files allowed hain.'); return; }
+  curFile = file; resultURL = null;
+
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    const img = new Image();
+    img.onload = () => {
+      loadedImage = img;
+      origDataURL = e.target.result;
+      document.getElementById('origImg').src = origDataURL;
+      document.getElementById('cmpOrig').src = origDataURL;
+      document.getElementById('pw').style.display   = 'block';
+      document.getElementById('bf').style.display   = 'flex';
+      document.getElementById('fn').textContent     = `${file.name}  (${Math.round(file.size/1024)} KB  •  ${img.width}×${img.height}px)`;
+      document.getElementById('rw').style.display   = 'none';
+      document.getElementById('prw').style.display  = 'none';
+      clearErr();
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function resetAll() {
+  curFile = null; origDataURL = null; resultURL = null; loadedImage = null;
+  document.getElementById('fi').value = '';
+  ['pw','bf','rw','prw'].forEach(id => document.getElementById(id).style.display = 'none');
+  clearErr();
+}
+
+/* ── Core enhance — pure Canvas API ────────────────────────── */
+async function enhance() {
+  if (!loadedImage) { showErr('Pehle photo select karo.'); return; }
+
+  const btn = document.getElementById('enhBtn');
+  btn.disabled = true; btn.textContent = '⏳ Processing…';
+  document.getElementById('prw').style.display = 'block';
+  document.getElementById('rw').style.display  = 'none';
+  clearErr();
+
+  await sleep(30); /* let UI update */
+
+  try {
+    const srcW = loadedImage.width;
+    const srcH = loadedImage.height;
+    const scale = scaleVal;
+
+    setProgress(10, 'Canvas prepare ho rahi hai…');
+    await sleep(20);
+
+    /* ── Step 1: Upscale via stepped bicubic (multi-pass) ── */
+    /*
+      Stepped upscaling: instead of going 1x → 4x in one jump (blurry),
+      we go in steps of 1.5x–2x each time.
+      This gives significantly sharper results using browser's built-in
+      bicubic interpolation.
+    */
+    const targetW = srcW * scale;
+    const targetH = srcH * scale;
+
+    setProgress(20, `${srcW}×${srcH} → ${targetW}×${targetH} upscaling…`);
+    await sleep(20);
+
+    const upscaled = await steppedUpscale(loadedImage, targetW, targetH);
+    setProgress(50, 'Sharpening apply ho rahi hai…');
+    await sleep(20);
+
+    /* ── Step 2: Unsharp mask (sharpening) ── */
+    let processed = upscaled;
+    if (isOn('oSharp')) {
+      processed = applyUnsharpMask(processed, 1.2, 1.8);
+      setProgress(62, 'Sharpening done…');
+      await sleep(10);
+    }
+
+    /* ── Step 3: Denoise (box blur then blend) ── */
+    if (isOn('oDenoise')) {
+      setProgress(68, 'Denoise ho raha hai…');
+      await sleep(10);
+      processed = applyDenoise(processed);
+    }
+
+    /* ── Step 4: Contrast + Saturation ── */
+    if (isOn('oContrast')) {
+      setProgress(75, 'Contrast boost…');
+      await sleep(10);
+      processed = applyContrastSaturation(processed, 1.15, 1.1, 8);
+    }
+
+    /* ── Step 5: Skin smooth (selective blur on skin-tone range) ── */
+    if (isOn('oFace')) {
+      setProgress(82, 'Skin smoothing…');
+      await sleep(10);
+      processed = applySkinSmooth(processed);
+    }
+
+    /* ── Step 6: Final sharpening pass ── */
+    setProgress(90, 'Final pass…');
+    await sleep(10);
+    processed = applyUnsharpMask(processed, 0.6, 1.3);
+
+    setProgress(97, 'Output ready ho rahi hai…');
+    await sleep(20);
+
+    resultURL = processed.toDataURL('image/png');
+    document.getElementById('cmpHD').src = resultURL;
+
+    setProgress(100, '✅ Ho gaya!');
+    document.getElementById('rw').style.display = 'block';
+    document.getElementById('rw').scrollIntoView({ behavior:'smooth', block:'nearest' });
+
+  } catch (err) {
+    showErr('❌ ' + err.message);
+    document.getElementById('prw').style.display = 'none';
+  }
+
+  btn.disabled = false; btn.textContent = '✦ Enhance Photo';
+}
+
+/* ── Stepped upscale ────────────────────────────────────────── */
+/*
+  Go from current size to target via steps of at most 2x each.
+  Browser's drawImage uses bicubic when downscaling and bilinear when upscaling;
+  multi-pass gives perceptually sharper result than single large jump.
+*/
+async function steppedUpscale(src, targetW, targetH) {
+  let curW = src.width;
+  let curH = src.height;
+
+  let canvas = document.createElement('canvas');
+  canvas.width = curW; canvas.height = curH;
+  canvas.getContext('2d').drawImage(src, 0, 0);
+
+  while (curW < targetW || curH < targetH) {
+    const nextW = Math.min(Math.round(curW * 1.8), targetW);
+    const nextH = Math.min(Math.round(curH * 1.8), targetH);
+
+    const next = document.createElement('canvas');
+    next.width = nextW; next.height = nextH;
+    const nctx = next.getContext('2d');
+    nctx.imageSmoothingEnabled  = true;
+    nctx.imageSmoothingQuality  = 'high';
+    nctx.drawImage(canvas, 0, 0, nextW, nextH);
+
+    canvas = next; curW = nextW; curH = nextH;
+  }
+  return canvas;
+}
+
+/* ── Unsharp mask ───────────────────────────────────────────── */
+/*
+  Classic unsharp mask: blur the image, then blend:
+    result = original + amount * (original - blurred)
+  radius: blur radius, amount: strength
+*/
+function applyUnsharpMask(srcCanvas, radius, amount) {
+  const w = srcCanvas.width, h = srcCanvas.height;
+
+  /* Get original pixels */
+  const orig = document.createElement('canvas');
+  orig.width = w; orig.height = h;
+  const octx = orig.getContext('2d');
+  octx.drawImage(srcCanvas, 0, 0);
+  const origData = octx.getImageData(0, 0, w, h);
+
+  /* Create blurred version */
+  const blurred = document.createElement('canvas');
+  blurred.width = w; blurred.height = h;
+  const bctx = blurred.getContext('2d');
+  bctx.filter = `blur(${radius}px)`;
+  bctx.drawImage(srcCanvas, 0, 0);
+  const blurData = bctx.getImageData(0, 0, w, h);
+
+  /* Blend: result = orig + amount * (orig - blur) */
+  const out = document.createElement('canvas');
+  out.width = w; out.height = h;
+  const outCtx = out.getContext('2d');
+  const outData = outCtx.createImageData(w, h);
+
+  const od = origData.data, bd = blurData.data, res = outData.data;
+  for (let i = 0; i < od.length; i += 4) {
+    res[i]   = clamp(od[i]   + amount * (od[i]   - bd[i]));
+    res[i+1] = clamp(od[i+1] + amount * (od[i+1] - bd[i+1]));
+    res[i+2] = clamp(od[i+2] + amount * (od[i+2] - bd[i+2]));
+    res[i+3] = od[i+3];
+  }
+  outCtx.putImageData(outData, 0, 0);
+  return out;
+}
+
+/* ── Denoise (bilateral-like: blur + blend by edge strength) ── */
+function applyDenoise(srcCanvas) {
+  const w = srcCanvas.width, h = srcCanvas.height;
+
+  const blurred = document.createElement('canvas');
+  blurred.width = w; blurred.height = h;
+  const bctx = blurred.getContext('2d');
+  bctx.filter = 'blur(1px)';
+  bctx.drawImage(srcCanvas, 0, 0);
+
+  const origCtx = srcCanvas.getContext('2d');
+  const origData = origCtx.getImageData(0, 0, w, h);
+  const blurData = bctx.getImageData(0, 0, w, h);
+
+  const out = document.createElement('canvas');
+  out.width = w; out.height = h;
+  const outCtx = out.getContext('2d');
+  const outData = outCtx.createImageData(w, h);
+
+  const od = origData.data, bd = blurData.data, res = outData.data;
+
+  for (let i = 0; i < od.length; i += 4) {
+    /* Edge magnitude — keep sharpness at edges, smooth flats */
+    const edgeR = Math.abs(od[i]   - bd[i]);
+    const edgeG = Math.abs(od[i+1] - bd[i+1]);
+    const edgeB = Math.abs(od[i+2] - bd[i+2]);
+    const edge  = (edgeR + edgeG + edgeB) / 3;
+    /* t=0 → full blur (smooth), t=1 → original (sharp edge) */
+    const t = Math.min(1, edge / 18);
+
+    res[i]   = clamp(bd[i]   + t * (od[i]   - bd[i]));
+    res[i+1] = clamp(bd[i+1] + t * (od[i+1] - bd[i+1]));
+    res[i+2] = clamp(bd[i+2] + t * (od[i+2] - bd[i+2]));
+    res[i+3] = od[i+3];
+  }
+  outCtx.putImageData(outData, 0, 0);
+  return out;
+}
+
+/* ── Contrast + Saturation + Brightness lift ────────────────── */
+function applyContrastSaturation(srcCanvas, contrast, saturation, brightnessLift) {
+  const w = srcCanvas.width, h = srcCanvas.height;
+  const ctx = srcCanvas.getContext('2d');
+  const imgData = ctx.getImageData(0, 0, w, h);
+  const d = imgData.data;
+
+  for (let i = 0; i < d.length; i += 4) {
+    let r = d[i], g = d[i+1], b = d[i+2];
+
+    /* Contrast around 128 */
+    r = clamp((r - 128) * contrast + 128 + brightnessLift);
+    g = clamp((g - 128) * contrast + 128 + brightnessLift);
+    b = clamp((b - 128) * contrast + 128 + brightnessLift);
+
+    /* Saturation via luminance */
+    const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+    r = clamp(lum + saturation * (r - lum));
+    g = clamp(lum + saturation * (g - lum));
+    b = clamp(lum + saturation * (b - lum));
+
+    d[i] = r; d[i+1] = g; d[i+2] = b;
+  }
+
+  const out = document.createElement('canvas');
+  out.width = w; out.height = h;
+  out.getContext('2d').putImageData(imgData, 0, 0);
+  return out;
+}
+
+/* ── Skin smooth ────────────────────────────────────────────── */
+/*
+  Detect skin-tone pixels (hue 0–40, saturation 20–80%, lightness 30–80%)
+  and apply a mild blur only to those pixels.
+*/
+function applySkinSmooth(srcCanvas) {
+  const w = srcCanvas.width, h = srcCanvas.height;
+
+  const blurred = document.createElement('canvas');
+  blurred.width = w; blurred.height = h;
+  const bctx = blurred.getContext('2d');
+  bctx.filter = 'blur(1.5px)';
+  bctx.drawImage(srcCanvas, 0, 0);
+
+  const origData = srcCanvas.getContext('2d').getImageData(0, 0, w, h);
+  const blurData = bctx.getImageData(0, 0, w, h);
+
+  const out = document.createElement('canvas');
+  out.width = w; out.height = h;
+  const outCtx = out.getContext('2d');
+  const outData = outCtx.createImageData(w, h);
+
+  const od = origData.data, bd = blurData.data, res = outData.data;
+
+  for (let i = 0; i < od.length; i += 4) {
+    const r = od[i], g = od[i+1], b = od[i+2];
+    const skin = isSkinTone(r, g, b);
+    if (skin) {
+      res[i]   = Math.round(od[i]   * 0.35 + bd[i]   * 0.65);
+      res[i+1] = Math.round(od[i+1] * 0.35 + bd[i+1] * 0.65);
+      res[i+2] = Math.round(od[i+2] * 0.35 + bd[i+2] * 0.65);
+    } else {
+      res[i] = r; res[i+1] = g; res[i+2] = b;
+    }
+    res[i+3] = od[i+3];
+  }
+  outCtx.putImageData(outData, 0, 0);
+  return out;
+}
+
+function isSkinTone(r, g, b) {
+  const max = Math.max(r,g,b), min = Math.min(r,g,b);
+  const l = (max + min) / 2;
+  if (l < 60 || l > 220) return false;
+  if (max === min) return false;
+  const s = (max - min) / (l < 128 ? max + min : 510 - max - min);
+  if (s < 0.1 || s > 0.65) return false;
+  const hue = max === r ? (g - b) / (max - min) * 60
+            : max === g ? 120 + (b - r) / (max - min) * 60
+            :             240 + (r - g) / (max - min) * 60;
+  const h = (hue + 360) % 360;
+  return h < 40 || h > 330;
+}
+
+/* ── Download ───────────────────────────────────────────────── */
+function downloadResult() {
+  if (!resultURL) { showErr('Koi result nahi hai.'); return; }
+  const base = curFile ? curFile.name.replace(/\.[^.]+$/, '') : 'photo';
+  const a    = document.createElement('a');
+  a.href     = resultURL;
+  a.download = `${base}_HD_${scaleVal}x.png`;
+  document.body.appendChild(a); a.click();
+  setTimeout(() => document.body.removeChild(a), 300);
+}
+
+/* ── Helpers ────────────────────────────────────────────────── */
+const clamp = (v) => Math.max(0, Math.min(255, Math.round(v)));
+
+function setProgress(pct, txt) {
+  document.getElementById('pb').style.width = pct + '%';
+  document.getElementById('pt').innerHTML =
+    (pct > 0 && pct < 100 ? '<span class="spin"></span>' : '') + ' ' + txt;
+}
+function showErr(msg) {
+  const b = document.getElementById('errBox');
+  b.innerHTML = msg; b.style.display = 'block';
+}
+function clearErr() { document.getElementById('errBox').style.display = 'none'; }
+function sleep(ms)  { return new Promise(r => setTimeout(r, ms)); }
+</script>
+</body>
+</html>

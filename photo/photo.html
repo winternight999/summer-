@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PassportSnap - India Passport Photo Tool</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:linear-gradient(135deg,#0a0a0a,#ff6a00,#ff004d);background-size:400% 400%;font-family:system-ui,sans-serif;color:#fff;min-height:100vh;animation:bgAnim 20s ease infinite;}
+@keyframes bgAnim{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+.nav{display:flex;align-items:center;justify-content:space-between;padding:1rem 2rem;border-bottom:1px solid #e0e0d8;background:#fff}
+.logo{font-size:16px;font-weight:600;display:flex;align-items:center;gap:7px;color:#111}
+.logo-dot{width:8px;height:8px;border-radius:50%;background:#1a472a}
+.nbadge{font-size:11px;background:#e8f5e9;color:#1a472a;padding:3px 10px;border-radius:99px}
+.hero{text-align:center;padding:2.5rem 1rem 2rem;max-width:700px;margin-top:2rem;margin-left:10.5rem;background:rgba(255,255,255,0.05);backdrop-filter:blur(15px);border-radius:20px;box-shadow:0 10px 30px rgba(0,0,0,0.5)}
+.htag{display:inline-block;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#fff;border:1px solid rgba(255,255,255,0.3);padding:4px 12px;border-radius:99px;margin-bottom:.75rem}
+.hero h1{font-size:34px;font-weight:600;line-height:1.2;margin-bottom:.5rem}
+.hero h1 em{font-style:italic;color:#ff6a00}
+.hero p{font-size:14px;color:#fffefe;max-width:420px;margin:0 auto 1.25rem;line-height:1.6}
+.specs{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-bottom:1.5rem}
+.chip{background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.2);border-radius:12px;padding:5px 12px;font-size:11px;color:#fff3f3}
+.chip strong{color:#ff004d;font-weight:500}
+.card{background:rgba(255,251,251,0.05);border-radius:20px;max-width:720px;width:100%;margin:3rem auto;margin-right:8rem;padding:2rem;backdrop-filter:blur(15px);box-shadow:0 15px 40px rgba(0,0,0,0.5);border:1px solid rgba(255,255,255,0.15);display:flex;flex-direction:column;align-items:center}
+.dz{border:2px dashed rgba(255,255,255,0.3);border-radius:16px;padding:2.5rem 1.5rem;text-align:center;transition:.3s;background:rgba(255,255,255,0.05);width:100%}
+.dz.over{border-color:#ff004d;background:#e8f5e9}
+.up-ico{width:48px;height:48px;background:#e8f5e956;border-radius:10px;display:flex;align-items:center;justify-content:center;margin:0 auto .75rem}
+.up-ico svg{width:22px;height:22px;stroke:#d65600;fill:none;stroke-width:1.5}
+.dt{font-size:15px;font-weight:500;margin-bottom:6px}
+.ds{font-size:13px;color:#dfdcdc;margin-bottom:14px}
+.browse-btn{display:inline-block;padding:10px 28px;background:#c41f72;color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:500;cursor:pointer;font-family:inherit}
+.browse-btn:hover{background:#ff6a00}
+.editor{display:none;margin-top:1.25rem;width:100%}
+.sec-head{display:flex;align-items:center;gap:10px;margin:0 0 .75rem}
+.snum{width:24px;height:24px;border-radius:50%;background:#1a472a;color:#fff;font-size:11px;font-weight:600;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.stitle{font-size:14px;font-weight:500}
+.sdesc{font-size:11px;color:#aaa;margin-top:1px}
+.crop-wrap{background:#e8e8e0;border-radius:10px;display:flex;align-items:center;justify-content:center;margin-bottom:1rem;overflow:hidden}
+canvas{display:block}
+
+/* Slider row with editable input */
+.ctrl{display:flex;align-items:center;gap:10px;margin-bottom:.55rem}
+.ctrl label{font-size:12px;color:#f0e9e9;width:95px;flex-shrink:0}
+.ctrl input[type=range]{flex:1;accent-color:#f3fcf6}
+.ctrl .val-input{
+  width:52px;font-size:12px;font-weight:500;
+  background:rgba(255,255,255,0.12);
+  border:1px solid rgba(255,255,255,0.25);
+  color:#fff;border-radius:6px;padding:3px 6px;
+  text-align:right;font-family:inherit;
+  -moz-appearance:textfield;
+}
+.ctrl .val-input::-webkit-inner-spin-button,
+.ctrl .val-input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.ctrl .val-input:focus{outline:none;border-color:#ff6a00}
+
+.brow{display:flex;gap:8px;margin-top:1.25rem;width:100%;flex-wrap:wrap}
+/* Primary generate button */
+.btn-gen{flex:1;min-width:140px;padding:12px;border-radius:8px;background:#1a472a;color:#fff;font-size:13px;font-weight:500;border:none;cursor:pointer;font-family:inherit;transition:background .2s}
+.btn-gen:hover{background:#22603a}
+.btn-gen:disabled{background:#555;cursor:not-allowed}
+/* White BG variant */
+.btn-wbg{flex:1;min-width:140px;padding:12px;border-radius:8px;background:#e8f5e9;color:#1a472a;font-size:13px;font-weight:500;border:1.5px solid #1a472a;cursor:pointer;font-family:inherit;transition:all .2s}
+.btn-wbg:hover{background:#1a472a;color:#fff}
+.btn-wbg:disabled{background:#ccc;color:#666;border-color:#aaa;cursor:not-allowed}
+/* Reset */
+.btn-s{flex:0 0 auto;padding:12px 18px;border-radius:8px;background:transparent;color:#ddd;font-size:13px;font-weight:500;border:1px solid rgba(255,255,255,0.25);cursor:pointer;font-family:inherit}
+.btn-s:hover{background:rgba(255,255,255,0.1)}
+
+/* BG remove status */
+.bg-status{display:none;width:100%;margin-top:.6rem;border-radius:8px;padding:8px 12px;font-size:12px;background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.2);color:#ffe}
+
+.result{display:none;margin-top:1.25rem;border-top:1px solid rgba(255,255,255,0.15);padding-top:1.25rem;width:100%}
+.rhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:.75rem}
+.rtitle{font-size:13px;font-weight:500}
+.rmeta{font-size:11px;color:#aaa}
+#sheetPreview{width:100%;border-radius:8px;border:1px solid rgba(255,255,255,0.2);display:block}
+.dl-btn{width:100%;margin-top:.75rem;padding:12px;border-radius:8px;background:transparent;border:1.5px solid #1a472a;color:#a5d6a7;font-size:13px;font-weight:500;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px;font-family:inherit;transition:all .2s}
+.dl-btn:hover{background:#1a472a;color:#fff}
+.dl-btn svg,.pr-btn svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.5}
+.pr-btn{width:100%;margin-top:.5rem;padding:12px;border-radius:8px;background:#1a472a;color:#fff;font-size:13px;font-weight:500;cursor:pointer;border:none;display:flex;align-items:center;justify-content:center;gap:7px;font-family:inherit}
+.pr-btn:hover{background:#153d22}
+.msg{display:none;margin-top:.75rem;border-radius:8px;padding:9px 12px;font-size:12px;line-height:1.5;width:100%}
+.msg-info{background:rgba(232,245,233,0.15);color:#a5d6a7;border:1px solid rgba(165,214,167,0.3)}
+.msg-err{background:rgba(255,243,243,0.15);color:#ef9a9a;border:1px solid rgba(239,154,154,0.3)}
+.features{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;max-width:680px;margin:0 auto 3rem;padding:0 1rem}
+.feat{padding:1.25rem;border:1px solid #f58f46;border-radius:17px;background:#fff0;backdrop-filter:blur(10px);box-shadow:0 10px 28px rgba(0,0,0,0.5);margin-top:2rem;margin-left:2rem}
+.feat-icon{font-size:20px;margin-bottom:.5rem}
+.feat-title{font-size:13px;font-weight:500;margin-bottom:3px}
+.feat-desc{font-size:12px;color:#fff5f5;line-height:1.5}
+
+/* Loading spinner */
+.spinner{display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,0.3);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;vertical-align:middle;margin-right:6px}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="logo"><span class="logo-dot"></span>PassportSnap</div>
+  <div class="nbadge">India 35×45mm</div>
+</nav>
+
+<div class="hero">
+  <div class="htag">Passport Photo Generator</div>
+  <h1>Print-ready passport photos, <em>instantly</em></h1>
+  <p>Upload any photo. Auto crop to India specs (35×45mm). 6 photos in one row with cut marks.</p>
+  <div class="specs">
+    <div class="chip"><strong>35×45mm</strong> photo</div>
+    <div class="chip"><strong>6 photos</strong> per row</div>
+    <div class="chip"><strong>White border</strong> + cut marks</div>
+    <div class="chip"><strong>AI BG removal</strong> option</div>
+    <div class="chip"><strong>JPEG</strong> output</div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="dz" id="dz">
+    <div class="up-ico">
+      <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+    </div>
+    <div class="dt">Drop your photo here</div>
+    <div class="ds">or click the button below</div>
+    <button class="browse-btn" id="browseBtn" type="button">Select Photo</button>
+  </div>
+
+  <div class="msg msg-info" id="infoMsg"></div>
+  <div class="msg msg-err"  id="errMsg"></div>
+
+  <div class="editor" id="editor">
+    <div class="sec-head">
+      <div class="snum">1</div>
+      <div>
+        <div class="stitle">Adjust face position</div>
+        <div class="sdesc">Slider drag karo ya value type karo — mouse se bhi move ho sakti hai</div>
+      </div>
+    </div>
+    <div class="crop-wrap">
+      <canvas id="cv" width="210" height="270" style="cursor:grab"></canvas>
+    </div>
+
+    <!-- Zoom with editable input -->
+    <div class="ctrl">
+      <label>Zoom</label>
+      <input type="range" id="zr" min="30" max="400" value="100" step="1">
+      <input type="number" class="val-input" id="zv" value="100" min="30" max="400">
+    </div>
+    <div class="ctrl">
+      <label>Up / Down</label>
+      <input type="range" id="yr" min="-300" max="300" value="0" step="1">
+      <input type="number" class="val-input" id="yv" value="0" min="-300" max="300">
+    </div>
+    <div class="ctrl">
+      <label>Left / Right</label>
+      <input type="range" id="xr" min="-300" max="300" value="0" step="1">
+      <input type="number" class="val-input" id="xv" value="0" min="-300" max="300">
+    </div>
+
+    <div class="brow">
+      <button class="btn-s" id="resetBtn" type="button">Reset</button>
+      <button class="btn-gen" id="genBtn" type="button">&#128247; Generate Sheet</button>
+      <button class="btn-wbg" id="wbgBtn" type="button">&#10024; Generate with White BG</button>
+    </div>
+    <div class="bg-status" id="bgStatus"></div>
+  </div>
+
+  <div class="result" id="result">
+    <div class="rhead">
+      <div class="rtitle" id="resultTitle">Print sheet — 6 photos</div>
+      <div class="rmeta">288.75 ppi · India passport · cut marks</div>
+    </div>
+    <img id="sheetPreview" src="" alt="sheet">
+    <button class="dl-btn" id="dlBtn" type="button">
+      <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      Download JPEG
+    </button>
+    <button class="pr-btn" id="prBtn" type="button">
+      <svg viewBox="0 0 24 24"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+      Print Sheet
+    </button>
+    <button class="btn-s" id="soBtn" type="button" style="width:100%;margin-top:.5rem">Start Over</button>
+  </div>
+</div>
+
+<div class="features">
+  <div class="feat"><div class="feat-icon">&#127919;</div><div class="feat-title">Auto face fit</div><div class="feat-desc">Automatically centers and scales your photo to passport crop.</div></div>
+  <div class="feat"><div class="feat-icon">&#10024;</div><div class="feat-title">AI White Background</div><div class="feat-desc">One click se background hatao — kaisa bhi background ho.</div></div>
+  <div class="feat"><div class="feat-icon">&#9984;</div><div class="feat-title">Cut marks included</div><div class="feat-desc">Gap ke center mein dashed lines — cut ke baad white border bachega.</div></div>
+</div>
+
+<script src="photo.js"></script>
+</body>
+</html>
